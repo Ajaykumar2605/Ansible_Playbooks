@@ -1,0 +1,15 @@
+---
+- name: Install HTTP Package
+  hosts: all
+  tasks:
+  - name: Installing .....
+    ansible.builtin.dnf:
+      name: httpd
+      state: present
+    when: ansible_facts['os_family'] == "RedHat"
+  - name: Service starting.......
+    ansible.builtin.service:
+      name: httpd
+      state: started
+      enabled: yes
+    when: ansible_facts['os_family'] == "RedHat"

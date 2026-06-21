@@ -1,0 +1,22 @@
+---
+- name: APT update on Ubuntu
+  hosts: ubuntu
+  become: true
+
+  tasks:
+    - name: APT Update
+      apt:
+        update_cache: yes
+
+    - name: APT Upgrade
+      apt:
+        upgrade: dist
+
+    - name: Install HTTP (Apache)
+      apt:
+        name: apache2
+        state: present
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "HTTP Installed"
