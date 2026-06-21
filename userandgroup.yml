@@ -1,0 +1,50 @@
+---
+- name: Create users and assign admin groups
+  hosts: all
+  become: true
+
+  vars:
+    users:
+      - username: vm_admin
+        password: "$6$jnCtih9CCoiEWeXs$Y2za91TsF8dXuTl5lRySAFsXRvOtkKXDVI50FLMGHP4P2eeyX3.KEyRKQm./vkcrSD9zGYvO/s15JP0LU/sxd/"
+
+      - username: ansible
+        password: "$6$jnCtih9CCoiEWeXs$Y2za91TsF8dXuTl5lRySAFsXRvOtkKXDVI50FLMGHP4P2eeyX3.KEyRKQm./vkcrSD9zGYvO/s15JP0LU/sxd/"
+
+  tasks:
+
+    - name: Create users on all servers
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        password: "{{ item.password }}"
+        state: present
+        create_home: true
+      loop: "{{ users }}"
+
+    - name: Add users to sudo group on Ubuntu
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        groups: sudo
+        append: true
+      loop: "{{ users }}"
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Add users to wheel group on RedHat
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        groups: wheel
+        append: true
+      loop: "{{ users }}"
+      when: ansible_facts['os_family'] == "RedHat"
+
+    - name: Verify user creation
+      ansible.builtin.command:
+        cmd: id {{ item.username }}
+      register: user_verify
+      changed_when: false
+      loop: "{{ users }}"
+
+    - name: Display verification results
+      ansible.builtin.debug:
+        msg: "{{ item.stdout }}"
+      loop: "{{ user_verify.results }}"
